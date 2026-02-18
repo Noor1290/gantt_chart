@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Development Timeline - Gantt Chart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(16, 185, 129, 0.6), 0 0 40px rgba(16, 185, 129, 0.4);
+                opacity: 1;
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(16, 185, 129, 0.9), 0 0 60px rgba(16, 185, 129, 0.6);
+                opacity: 0.95;
+            }
+        }
+        @keyframes shimmer {
+            0%, 100% { 
+                box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4), 0 0 20px rgba(59, 130, 246, 0.2);
+            }
+            50% { 
+                box-shadow: 0 6px 25px rgba(59, 130, 246, 0.7), 0 0 35px rgba(59, 130, 246, 0.4);
+            }
+        }
+        @keyframes star-twinkle {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 1;
+                filter: drop-shadow(0 2px 8px rgba(251, 191, 36, 0.8)) drop-shadow(0 0 15px rgba(251, 191, 36, 0.6));
+            }
+            50% { 
+                transform: scale(1.3) rotate(180deg); 
+                opacity: 0.95;
+                filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 1)) drop-shadow(0 0 25px rgba(251, 191, 36, 0.8));
+            }
+        }
+        @keyframes star-twinkle-cyan {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 1;
+                filter: drop-shadow(0 2px 8px rgba(20, 184, 166, 0.9)) drop-shadow(0 0 15px rgba(20, 184, 166, 0.7));
+            }
+            50% { 
+                transform: scale(1.3) rotate(180deg); 
+                opacity: 0.95;
+                filter: drop-shadow(0 4px 12px rgba(20, 184, 166, 1)) drop-shadow(0 0 25px rgba(20, 184, 166, 0.9));
+            }
+        }
+        .milestone-star-chapter {
+            animation: star-twinkle-cyan 2s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bar-glow {
+            0%, 100% { 
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            }
+            50% { 
+                box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            }
+        }
+        
+        .current-week-line {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        .task-bar-ongoing {
+            animation: shimmer 2s ease-in-out infinite;
+        }
+        .milestone-star {
+            animation: star-twinkle 2s ease-in-out infinite;
+        }
+        .glass-effect {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0f172a, #1e293b);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        .task-bar {
+            animation: bar-glow 3s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        .task-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.6s;
+        }
+        .task-bar:hover::before {
+            left: 100%;
+        }
+        .section-header {
+            animation: slide-in 0.5s ease-out;
+        }
+        .task-row {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .task-row:hover {
+            transform: translateX(8px);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes scale-in {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.3s ease-out;
+        }
+        .animate-scale-in {
+            animation: scale-in 0.3s ease-out;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .animate-shimmer {
+            animation: shimmer 3s infinite;
+        }
+        .week-option.active {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.2));
+            border-left-color: rgb(16, 185, 129) !important;
+            color: rgb(167, 243, 208) !important;
+            font-weight: 700;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.5);
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.7);
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.3)) !important;
+            border-color: rgba(196, 181, 253, 0.5) !important;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3) !important;
+        }
+        .chart-toggle.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.3)) !important;
+            border-color: rgba(196, 181, 253, 0.5) !important;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3) !important;
+            color: rgb(196, 181, 253) !important;
+        }
+        .chart-toggle:not(.active) {
+            color: rgb(148, 163, 184);
+        }
+        /* Collapsible Section Styles */
+        .section-header {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .section-header:hover {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+        .section-header.collapsed {
+            opacity: 0.8;
+        }
+        .section-chevron {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            margin-right: 8px;
+            font-size: 0.875rem;
+            color: rgba(148, 163, 184, 0.8);
+        }
+        .section-chevron.expanded {
+            transform: rotate(90deg);
+        }
+        .section-content {
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            max-height: 10000px;
+            opacity: 1;
+        }
+        .section-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+        }
+        .section-content.collapsed .task-row {
+            display: none;
+        }
+        .section-header-tasks {
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            max-height: 10000px;
+            opacity: 1;
+        }
+        .section-header-tasks.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+        }
+        .section-header-tasks.collapsed .task-row {
+            display: none;
+        }
+        .page-content {
+            animation: fade-in 0.4s ease-out;
+        }
+        /* Light Mode Styles */
+        body.light-mode {
+            background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #e2e8f0);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+            color: #1e293b;
+        }
+        body.light-mode .gradient-bg {
+            background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #e2e8f0);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+        }
+        body.light-mode .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #1e293b;
+        }
+        body.light-mode .text-slate-100,
+        body.light-mode .text-slate-200,
+        body.light-mode .text-slate-300 {
+            color: #1e293b;
+        }
+        body.light-mode .text-slate-400 {
+            color: #64748b;
+        }
+        body.light-mode .text-slate-500 {
+            color: #475569;
+        }
+        body.light-mode .bg-slate-800,
+        body.light-mode .bg-slate-700 {
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        body.light-mode .border-slate-700,
+        body.light-mode .border-slate-600 {
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .hover\:bg-slate-700\/20:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .bg-slate-800\/95 {
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        body.light-mode .bg-slate-700\/50 {
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        body.light-mode .bg-slate-600\/50 {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .border-slate-600\/50 {
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode .border-slate-700\/50 {
+            border-color: rgba(0, 0, 0, 0.15);
+        }
+        body.light-mode .bg-black\/50 {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        body.light-mode .bg-black\/60 {
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        body.light-mode .text-slate-300 {
+            color: #334155;
+        }
+        body.light-mode .text-slate-400 {
+            color: #64748b;
+        }
+        body.light-mode .text-slate-500 {
+            color: #475569;
+        }
+        body.light-mode .nav-tab {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-color: rgba(0, 0, 0, 0.1);
+            color: #1e293b;
+        }
+        body.light-mode .nav-tab.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2)) !important;
+            border-color: rgba(168, 85, 247, 0.4) !important;
+        }
+        body.light-mode table thead {
+            background: linear-gradient(to right, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.15), rgba(168, 85, 247, 0.15));
+        }
+        body.light-mode table tbody tr {
+            border-color: rgba(0, 0, 0, 0.1);
+        }
+        body.light-mode table tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+        body.light-mode .bg-slate-700\/30 {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        body.light-mode .bg-emerald-500\/20 {
+            background-color: rgba(16, 185, 129, 0.15);
+        }
+        body.light-mode .bg-emerald-500\/10 {
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+        body.light-mode .bg-emerald-500\/5 {
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+        body.light-mode .bg-blue-500\/20 {
+            background-color: rgba(59, 130, 246, 0.15);
+        }
+        body.light-mode .bg-blue-500\/10 {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+        body.light-mode .bg-purple-500\/20 {
+            background-color: rgba(168, 85, 247, 0.15);
+        }
+        body.light-mode .bg-purple-500\/10 {
+            background-color: rgba(168, 85, 247, 0.1);
+        }
+        body.light-mode .bg-red-500\/10 {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        body.light-mode .bg-yellow-500\/10 {
+            background-color: rgba(234, 179, 8, 0.1);
+        }
+        body.light-mode .border-emerald-400\/50 {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        body.light-mode .border-emerald-400\/30 {
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        body.light-mode .border-purple-400\/50 {
+            border-color: rgba(196, 181, 253, 0.3);
+        }
+        body.light-mode .border-blue-400\/50 {
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+        body.light-mode .text-emerald-300,
+        body.light-mode .text-emerald-200,
+        body.light-mode .text-emerald-100 {
+            color: #059669;
+        }
+        body.light-mode .text-blue-300,
+        body.light-mode .text-blue-200 {
+            color: #2563eb;
+        }
+        body.light-mode .text-purple-300,
+        body.light-mode .text-purple-400 {
+            color: #7c3aed;
+        }
+        body.light-mode .text-pink-400 {
+            color: #ec4899;
+        }
+        body.light-mode .text-yellow-400 {
+            color: #eab308;
+        }
+        body.light-mode .text-red-300 {
+            color: #dc2626;
+        }
+        body.light-mode .bg-gradient-to-r.from-emerald-500\/30 {
+            background: linear-gradient(to right, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.15));
+        }
+        body.light-mode .bg-gradient-to-br.from-emerald-500\/30 {
+            background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.1));
+        }
+        body.light-mode .bg-gradient-to-r.from-purple-500\/30 {
+            background: linear-gradient(to right, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2));
+        }
+        body.light-mode input,
+        body.light-mode select,
+        body.light-mode textarea {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #1e293b;
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+        body.light-mode input:focus,
+        body.light-mode select:focus,
+        body.light-mode textarea:focus {
+            border-color: rgba(168, 85, 247, 0.5);
+            background-color: rgba(255, 255, 255, 1);
+        }
+        body.light-mode .task-bar {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        body.light-mode .current-week-line {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4), 0 0 40px rgba(16, 185, 129, 0.3);
+        }
+        /* Hide scrollbars but keep functionality */
+        * {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        *::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        /* Allow scrolling with mouse wheel and touch */
+        .container {
+            overflow-x: auto;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .container::-webkit-scrollbar {
+            display: none;
+        }
+        .gantt-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .gantt-container::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="gradient-bg text-slate-100 font-sans h-screen overflow-hidden relative">
+    <!-- Animated background elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 md:px-8 pt-4 sm:pt-6 md:pt-8 pb-4 sm:pb-6 md:pb-8 max-w-full relative z-10" style="max-height: calc(100vh - 2rem); overflow-y: auto; overflow-x: auto;">
+        <!-- Navigation Tabs -->
+        <div class="flex gap-4 mb-6 relative z-40">
+            <button id="tabGantt" class="nav-tab active px-8 py-4 bg-gradient-to-r from-purple-500/30 to-purple-600/30 border-2 border-purple-400/50 rounded-2xl font-bold text-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 backdrop-blur-sm">
+                <span class="flex items-center gap-3">
+                    <span>📊</span>
+                    <span>Gantt Chart</span>
+                </span>
+            </button>
+            <button id="tabMeetings" class="nav-tab px-8 py-4 bg-slate-800/50 border-2 border-slate-600/50 rounded-2xl font-bold text-lg transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 backdrop-blur-sm hover:border-purple-400/50">
+                <span class="flex items-center gap-3">
+                    <span>📝</span>
+                    <span>Supervisor Meetings</span>
+                </span>
+            </button>
+        </div>
+
+        <!-- Gantt Chart Page -->
+        <div id="ganttPage" class="page-content">
+        <!-- Chart Type Toggle -->
+        <div class="mb-4 sm:mb-6 flex justify-center">
+            <div class="glass-effect rounded-2xl p-2 border border-slate-700/50 backdrop-blur-xl inline-flex gap-2">
+                <button id="toggleReport" class="chart-toggle active px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-gradient-to-r from-purple-500/30 to-purple-600/30 border-2 border-purple-400/50 shadow-lg hover:shadow-xl hover:scale-105">
+                    <span class="flex items-center gap-2">
+                        <span>📄</span>
+                        <span>Report Plan</span>
+                    </span>
+                </button>
+                <button id="toggleArtefact" class="chart-toggle px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-slate-800/50 border-2 border-slate-600/50 shadow-lg hover:shadow-xl hover:scale-105 hover:border-purple-400/50">
+                    <span class="flex items-center gap-2">
+                        <span>⚙️</span>
+                        <span>Artefact Development</span>
+                    </span>
+                </button>
+                <button id="toggleChapters" class="chart-toggle px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-slate-800/50 border-2 border-slate-600/50 shadow-lg hover:shadow-xl hover:scale-105 hover:border-purple-400/50">
+                    <span class="flex items-center gap-2">
+                        <span>📚</span>
+                        <span>Chapters 4-7</span>
+                    </span>
+                </button>
+                <button id="toggleViva" class="chart-toggle px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-slate-800/50 border-2 border-slate-600/50 shadow-lg hover:shadow-xl hover:scale-105 hover:border-purple-400/50">
+                    <span class="flex items-center gap-2">
+                        <span>🎓</span>
+                        <span>Viva Presentation</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 md:mb-8 p-4 sm:p-6 md:p-8 glass-effect rounded-3xl shadow-2xl border border-slate-700/50 backdrop-blur-xl relative z-40 gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold mb-2 bg-gradient-to-r from-purple-400 via-pink-400 to-purple-600 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-shift">
+                    Project Development Timeline
+                </h1>
+                <p class="text-slate-400 text-xs sm:text-sm font-medium">Interactive Gantt Chart Dashboard</p>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 md:gap-4 w-full sm:w-auto justify-end">
+                <!-- PDF Export Button -->
+                <button id="exportPdf" class="p-3 bg-slate-700/50 hover:bg-slate-600/50 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl border border-slate-600/50 hover:border-red-400/50 group" title="Export to PDF">
+                    <svg class="w-6 h-6 text-red-400 group-hover:text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </button>
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="p-3 bg-slate-700/50 hover:bg-slate-600/50 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl border border-slate-600/50 hover:border-purple-400/50 group">
+                    <svg id="sunIcon" class="w-6 h-6 text-yellow-400 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <svg id="moonIcon" class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+                <div class="relative z-50">
+                    <div class="flex flex-col items-center px-8 py-5 bg-gradient-to-br from-emerald-500/30 via-emerald-500/20 to-emerald-500/10 border-2 border-emerald-400/50 rounded-2xl shadow-2xl backdrop-blur-sm relative overflow-visible cursor-pointer group" id="weekSelectorContainer">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer rounded-2xl"></div>
+                        <span class="text-xs text-emerald-200 mb-2 font-bold uppercase tracking-widest relative z-10 drop-shadow-sm">Current Week</span>
+                        <div class="flex items-center gap-3 relative z-10">
+                            <span id="currentWeekDisplay" class="text-3xl font-black text-emerald-300 drop-shadow-lg">Week 6</span>
+                            <svg class="w-5 h-5 text-emerald-300 group-hover:text-emerald-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="weekDropdown" class="hidden absolute top-full mt-2 w-full bg-slate-800/95 backdrop-blur-xl border-2 border-emerald-400/30 rounded-xl shadow-2xl overflow-hidden z-[100] animate-scale-in">
+                        <div class="max-h-64 overflow-y-auto custom-scrollbar">
+                            <div class="py-2">
+                                <div class="px-4 py-2 text-xs font-bold text-emerald-300/70 uppercase tracking-wider border-b border-emerald-400/20 mb-1">Select Week</div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="1"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="2"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="3"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="4"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="5"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="6"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="7"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="8"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="9"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="10"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="11"></div>
+                                <div class="week-option px-6 py-3 text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-100 cursor-pointer transition-all font-semibold border-l-2 border-transparent hover:border-emerald-400" data-week="12"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="addTaskBtn" class="px-8 py-4 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-600 hover:from-purple-600 hover:via-pink-600 hover:to-purple-700 rounded-2xl font-bold text-lg transition-all duration-300 shadow-2xl hover:shadow-purple-500/50 hover:scale-105 active:scale-95 relative overflow-hidden group">
+                    <span class="relative z-10 flex items-center gap-2">
+                        <span class="text-2xl">+</span>
+                        <span>Add Task</span>
+                    </span>
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Legend -->
+        <div class="flex gap-6 mb-6 p-4 justify-center border border-slate-700/60 bg-slate-800/40 rounded">
+            <div class="flex items-center gap-2 px-3 py-1.5 cursor-default">
+                <div class="w-5 h-5 rounded bg-emerald-600 border border-emerald-400/50"></div>
+                <span class="text-xs font-medium text-slate-300">Done</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 cursor-default">
+                <div class="w-5 h-5 rounded bg-blue-600 border border-blue-400/50"></div>
+                <span class="text-xs font-medium text-slate-300">On-Going</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 cursor-default">
+                <div class="w-5 h-5 rounded bg-slate-500 border border-slate-400/50 opacity-70"></div>
+                <span class="text-xs font-medium text-slate-300">Upcoming</span>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 cursor-default ml-4">
+                <span class="text-lg text-amber-400 font-bold">⭐</span>
+                <span class="text-xs font-medium text-slate-300">Milestone</span>
+            </div>
+        </div>
+
+        <!-- Gantt Container -->
+        <div class="bg-slate-900/50 rounded-lg p-2 sm:p-4 md:p-6 overflow-x-auto border-2 border-slate-700/60" style="overflow-x: auto !important;">
+            <div class="flex border-b-2 border-slate-600/70 pb-3 mb-3 sticky top-0 bg-slate-900/95 z-10 -mx-2 sm:-mx-4 md:-mx-6 px-2 sm:px-4 md:px-6 pt-2 -mt-2 sm:-mt-4 md:-mt-6" style="min-width: max-content;">
+                <div class="w-48 sm:w-64 md:w-80 min-w-48 sm:min-w-64 md:min-w-80 font-semibold text-sm sm:text-base md:text-lg px-2 sm:px-3 md:px-4 py-2 text-slate-200 uppercase tracking-wide">Tasks</div>
+                <div class="flex flex-1 overflow-x-auto" id="weeksContainer" style="min-width: max-content;"></div>
+            </div>
+            <div id="ganttBody" style="min-width: max-content;"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div id="taskModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-in">
+        <div class="glass-effect rounded-3xl p-10 max-w-2xl w-full shadow-2xl border border-slate-600/50 backdrop-blur-xl transform transition-all scale-95 animate-scale-in">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-extrabold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent" id="modalTitle">Add New Task</h2>
+                <button id="closeModalBtn" class="text-slate-400 hover:text-slate-200 text-2xl font-bold w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-700/50 transition-all">×</button>
+            </div>
+            <form id="taskForm" class="space-y-6">
+                <input type="hidden" id="taskId" />
+                <input type="hidden" id="taskSectionIndex" />
+                <input type="hidden" id="taskIndex" />
+                
+                <div>
+                    <label class="block text-sm font-semibold mb-3 text-slate-300 uppercase tracking-wider">Section</label>
+                    <select id="taskSection" class="w-full px-5 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all backdrop-blur-sm">
+                        <option value="">Select Section</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold mb-3 text-slate-300 uppercase tracking-wider">Task Name</label>
+                    <input type="text" id="taskName" required class="w-full px-5 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all backdrop-blur-sm" placeholder="Enter task name..." />
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-3 text-slate-300 uppercase tracking-wider">Start Week</label>
+                        <input type="number" id="taskStart" min="1" max="12" required class="w-full px-5 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all backdrop-blur-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-3 text-slate-300 uppercase tracking-wider">End Week</label>
+                        <input type="number" id="taskEnd" min="1" max="12" required class="w-full px-5 py-3 bg-slate-700/50 border border-slate-600/50 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all backdrop-blur-sm" />
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 p-4 bg-slate-700/30 rounded-xl border border-slate-600/30">
+                    <input type="checkbox" id="taskMilestone" class="w-5 h-5 text-purple-600 bg-slate-700 border-slate-600 rounded focus:ring-purple-500 cursor-pointer" />
+                    <label class="text-sm font-semibold text-slate-300 cursor-pointer">Mark as Milestone ⭐</label>
+                </div>
+                
+                <div class="flex gap-4 pt-4">
+                    <button type="submit" class="flex-1 px-6 py-4 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-600 hover:from-purple-600 hover:via-pink-600 hover:to-purple-700 rounded-xl font-bold text-lg transition-all duration-300 shadow-xl hover:shadow-purple-500/50 hover:scale-105 active:scale-95">
+                        Save Task
+                    </button>
+                    <button type="button" id="cancelBtn" class="px-8 py-4 bg-slate-700/50 hover:bg-slate-600/50 rounded-xl font-bold transition-all duration-300 border border-slate-600/50 hover:border-slate-500/50">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        </div> <!-- End Gantt Page -->
+
+        <!-- Supervisor Meetings Page -->
+        <div id="meetingsPage" class="page-content hidden">
+            <div class="glass-effect rounded-3xl p-8 shadow-2xl border border-slate-700/50 backdrop-blur-xl min-h-full">
+                <div class="mb-8">
+                    <h2 class="text-4xl font-extrabold mb-2 bg-gradient-to-r from-purple-400 via-pink-400 to-purple-600 bg-clip-text text-transparent">
+                        Supervisor Meeting Minutes
+                    </h2>
+                    <p class="text-slate-400 text-sm font-medium">Comprehensive documentation of supervisory consultations and project guidance sessions</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-purple-500/20 border-b-2 border-purple-400/50">
+                                <th class="px-6 py-4 text-left text-sm font-extrabold uppercase tracking-wider text-purple-300">Meeting #</th>
+                                <th class="px-6 py-4 text-left text-sm font-extrabold uppercase tracking-wider text-purple-300">Date & Duration</th>
+                                <th class="px-6 py-4 text-left text-sm font-extrabold uppercase tracking-wider text-purple-300">Attendees</th>
+                                <th class="px-6 py-4 text-left text-sm font-extrabold uppercase tracking-wider text-purple-300">Agenda & Discussion Points</th>
+                                <th class="px-6 py-4 text-left text-sm font-extrabold uppercase tracking-wider text-purple-300">Action Items & Outcomes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Meeting 1 -->
+                            <tr class="border-b border-slate-700/50 hover:bg-slate-700/20 transition-all duration-200 group">
+                                <td class="px-6 py-6 align-top">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500/30 to-emerald-600/30 flex items-center justify-center font-black text-emerald-300 text-xl border-2 border-emerald-400/50">
+                                            1
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-200">Initial Consultation</div>
+                                            <div class="text-xs text-slate-500 mt-1">Kick-off Session</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-1">
+                                        <div class="font-semibold text-slate-200">Week 1</div>
+                                        <div class="text-sm text-slate-400">January 19, 2026</div>
+                                        <div class="text-xs text-slate-500">Duration: 20 minutes</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                                            <span class="text-sm text-slate-300">Ms Aisha Idoo (Supervisor)</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                                            <span class="text-sm text-slate-300">Mohammad Noor Patel (Student)</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-3 text-sm text-slate-300">
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">1. Project Initiation & Topic Confirmation</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                The meeting commenced with a comprehensive discussion regarding the foundational aspects of the dissertation project. The supervisor provided strategic guidance on establishing a robust research framework and confirmed the dissertation topic focusing on immersive furniture e-commerce platforms utilising 3D visualisation and augmented reality technologies.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">2. Research Scope & Objectives</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                Extensive deliberation took place concerning the project's scope, research objectives, and expected contributions to the field of e-commerce and immersive technologies. The supervisor emphasised the importance of clearly defined deliverables and measurable outcomes.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">3. Report Structure & Academic Writing</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                Detailed guidance was provided on structuring the academic report, including best practices for literature review methodology, technical documentation standards, and evaluation frameworks. The supervisor highlighted the significance of maintaining academic rigor throughout the research process.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-3">
+                                        <div class="bg-emerald-500/10 border-l-4 border-emerald-400 p-3 rounded-r-lg">
+                                            <div class="font-semibold text-emerald-300 text-sm mb-2">✓ Confirmed Actions</div>
+                                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                                                <li>Finalise dissertation topic and research questions</li>
+                                                <li>Initiate comprehensive literature review</li>
+                                                <li>Develop initial project timeline and milestones</li>
+                                                <li>Establish report structure and chapter framework</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-blue-500/10 border-l-4 border-blue-400 p-3 rounded-r-lg">
+                                            <div class="font-semibold text-blue-300 text-sm mb-2">📋 Deliverables</div>
+                                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                                                <li>Draft Chapter 1: Introduction</li>
+                                                <li>Preliminary literature review outline</li>
+                                                <li>Initial project proposal documentation</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Meeting 2 -->
+                            <tr class="border-b border-slate-700/50 hover:bg-slate-700/20 transition-all duration-200 group">
+                                <td class="px-6 py-6 align-top">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500/30 to-blue-600/30 flex items-center justify-center font-black text-blue-300 text-xl border-2 border-blue-400/50">
+                                            2
+                                        </div>
+                                        <div>
+                                            <div class="font-bold text-slate-200">Progress Review</div>
+                                            <div class="text-xs text-slate-500 mt-1">Milestone Assessment</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-1">
+                                        <div class="font-semibold text-slate-200">Week 3</div>
+                                        <div class="text-sm text-slate-400">February 2, 2026</div>
+                                        <div class="text-xs text-slate-500">Duration: 20 minutes</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+                                            <span class="text-sm text-slate-300">Ms Aisha Idoo (Supervisor)</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                                            <span class="text-sm text-slate-300">Mohammad Noor Patel (Student)</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-3 text-sm text-slate-300">
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">1. Gantt Chart Development & Project Planning</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                The session initiated with an in-depth exploration of project management methodologies, specifically focusing on the development and implementation of a comprehensive Gantt chart. The supervisor provided expert guidance on establishing realistic timelines, identifying critical path dependencies, and allocating resources effectively across the project's various phases.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">2. Report Progress Assessment</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                A thorough review was conducted of the progress made on the academic report, with particular attention to the completion status of Chapter 1 (Introduction) and the ongoing development of Chapter 2 (Literature Review). The supervisor commended the structured approach and academic writing quality demonstrated thus far.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">3. Technical Implementation Queries</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                Several technical queries were addressed regarding minor implementation challenges encountered during the development phase. The supervisor provided constructive feedback on architectural decisions, technology stack considerations, and best practices for documenting technical implementations within the academic context.
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-purple-300 mb-1">4. Quality Assurance & Next Steps</div>
+                                            <p class="text-slate-400 leading-relaxed">
+                                                The meeting concluded with a discussion on quality assurance measures, ensuring alignment between technical deliverables and academic requirements. Strategic recommendations were provided for the upcoming development phases and report writing milestones.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-6 align-top">
+                                    <div class="space-y-3">
+                                        <div class="bg-emerald-500/10 border-l-4 border-emerald-400 p-3 rounded-r-lg">
+                                            <div class="font-semibold text-emerald-300 text-sm mb-2">✓ Completed Actions</div>
+                                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                                                <li>Finalised comprehensive Gantt chart with all project phases</li>
+                                                <li>Resolved technical implementation queries</li>
+                                                <li>Updated project timeline based on progress assessment</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-blue-500/10 border-l-4 border-blue-400 p-3 rounded-r-lg">
+                                            <div class="font-semibold text-blue-300 text-sm mb-2">📋 Next Steps</div>
+                                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                                                <li>Complete Chapter 2: Literature Review</li>
+                                                <li>Continue with Chapter 3: Analysis & Design</li>
+                                                <li>Maintain regular progress updates</li>
+                                                <li>Address minor technical refinements</li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-purple-500/10 border-l-4 border-purple-400 p-3 rounded-r-lg">
+                                            <div class="font-semibold text-purple-300 text-sm mb-2">⭐ Key Achievements</div>
+                                            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                                                <li>Excellent progress on report structure</li>
+                                                <li>Well-organised project timeline</li>
+                                                <li>Proactive approach to problem-solving</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-8 p-6 glass-effect rounded-2xl border border-slate-700/50">
+                    <div class="flex items-start gap-4">
+                        <div class="text-3xl">📌</div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-200 mb-2">Meeting Documentation Standards</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">
+                                All supervisor meetings are meticulously documented to ensure comprehensive tracking of project guidance, 
+                                action items, and strategic recommendations. This systematic approach facilitates effective project management 
+                                and maintains alignment between academic expectations and technical implementation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End Meetings Page -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
